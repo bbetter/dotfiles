@@ -26,6 +26,10 @@ hl.window_rule({
 -- Screen sharing
 hl.window_rule({ match = { class = "^(xdg-desktop-portal-hyprland)$" }, no_blur = true, no_anim = true })
 
+-- Peek (XWayland, GIF recorder): the global blur turns its translucent
+-- selection overlay into a frosted haze over the window being recorded.
+hl.window_rule({ match = { class = "^(Peek)$" }, float = true, center = true, no_blur = true, no_shadow = true, no_anim = true })
+
 -- JetBrains dialogs
 hl.window_rule({ match = { class = "^(jetbrains-.*)$", title = "^(win.*)$" }, float = true, center = true })
 
