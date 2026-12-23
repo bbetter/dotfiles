@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Idle management: lock after 5 min, blank screens after 10, lock before sleep.
-# Uses swayidle + swaylock (hypridle/hyprlock are not installed on this system).
+# Legacy fallback, not wired into autostart.lua. The live setup is hypridle + hyprlock.
+# Uses swayidle + swaylock.
 #
 # The AGS sidebar's "Keep awake" toggle creates/removes GUARD; while it exists
 # the idle lock and screen-blank are skipped (before-sleep / manual lock still

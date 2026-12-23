@@ -25,6 +25,8 @@ hl.bind(mainMod .. " + grave",     hl.dsp.exec_cmd(home .. "/.config/hypr/toggle
 -- ==================================================
 
 hl.bind(mainMod .. " + SPACE",  hl.dsp.exec_cmd("vicinae toggle"))
+-- SUPER+SHIFT+SPACE: pick the app first (vicinae), then the workspace for the new window
+hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd(home .. "/.config/hypr/launch-then-workspace.sh"))
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd(home .. "/.local/bin/browser-select"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd('sh -c "GDK_BACKEND=wayland ' .. terminal .. '"'))
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
@@ -45,22 +47,33 @@ hl.bind(mainMod .. " + j",     hl.dsp.focus({ direction = "u" }))
 hl.bind(mainMod .. " + k",     hl.dsp.focus({ direction = "d" }))
 
 -- Move windows (super + shift + arrows / hjkl)
-hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.swap({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.swap({ direction = "r" }))
+-- scrolling: left/right swap whole columns (swapcol), up/down swap inside a column.
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.layout("swapcol l"))
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.layout("swapcol r"))
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.swap({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.swap({ direction = "d" }))
-hl.bind(mainMod .. " + SHIFT + h",     hl.dsp.window.swap({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + l",     hl.dsp.window.swap({ direction = "r" }))
+hl.bind(mainMod .. " + SHIFT + h",     hl.dsp.layout("swapcol l"))
+hl.bind(mainMod .. " + SHIFT + l",     hl.dsp.layout("swapcol r"))
 hl.bind(mainMod .. " + SHIFT + j",     hl.dsp.window.swap({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + k",     hl.dsp.window.swap({ direction = "d" }))
 
+-- Column merge (scrolling): SUPER+ALT+left/right
+-- right = the window from the column on the right joins the active column
+-- left  = the active window joins the column on the left
+-- (guarded in scrolling-consume.sh: no neighbour on that side -> no-op)
+hl.bind(mainMod .. " + ALT + right", hl.dsp.exec_cmd(home .. "/.config/hypr/scrolling-consume.sh right"))
+hl.bind(mainMod .. " + ALT + left",  hl.dsp.exec_cmd(home .. "/.config/hypr/scrolling-consume.sh left"))
+hl.bind(mainMod .. " + ALT + l",     hl.dsp.exec_cmd(home .. "/.config/hypr/scrolling-consume.sh right"))
+hl.bind(mainMod .. " + ALT + h",     hl.dsp.exec_cmd(home .. "/.config/hypr/scrolling-consume.sh left"))
+
 -- Resize windows (super + ctrl + arrows)
-hl.bind(mainMod .. " + CTRL + left",  hl.dsp.window.resize({ x = -40, y =   0, relative = true }))
-hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.resize({ x =  40, y =   0, relative = true }))
+-- scrolling: left/right change the column width by 10% steps (colresize).
+hl.bind(mainMod .. " + CTRL + left",  hl.dsp.layout("colresize -0.1"))
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.layout("colresize +0.1"))
 hl.bind(mainMod .. " + CTRL + up",    hl.dsp.window.resize({ x =   0, y = -40, relative = true }))
 hl.bind(mainMod .. " + CTRL + down",  hl.dsp.window.resize({ x =   0, y =  40, relative = true }))
-hl.bind(mainMod .. " + CTRL + h",     hl.dsp.window.resize({ x = -40, y =   0, relative = true }))
-hl.bind(mainMod .. " + CTRL + l",     hl.dsp.window.resize({ x =  40, y =   0, relative = true }))
+hl.bind(mainMod .. " + CTRL + h",     hl.dsp.layout("colresize -0.1"))
+hl.bind(mainMod .. " + CTRL + l",     hl.dsp.layout("colresize +0.1"))
 hl.bind(mainMod .. " + CTRL + j",     hl.dsp.window.resize({ x =   0, y = -40, relative = true }))
 hl.bind(mainMod .. " + CTRL + k",     hl.dsp.window.resize({ x =   0, y =  40, relative = true }))
 
@@ -68,9 +81,10 @@ hl.bind(mainMod .. " + CTRL + k",     hl.dsp.window.resize({ x =   0, y =  40, r
 hl.bind(mainMod .. " + F",         hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 
--- Alt+Tab
-hl.bind("ALT + TAB",         hl.dsp.exec_cmd("snappy-switcher next"))
-hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd("snappy-switcher prev"))
+-- Alt+Tab. Reverse is CTRL+ALT+TAB: ALT+SHIFT is the XKB layout toggle
+-- (input.lua kb_options grp:alt_shift_toggle), so it can't be used here.
+hl.bind("ALT + TAB",          hl.dsp.exec_cmd("snappy-switcher next"))
+hl.bind("CTRL + ALT + TAB",   hl.dsp.exec_cmd("snappy-switcher prev"))
 
 -- ==================================================
 -- THEMES
@@ -105,10 +119,8 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 -- MONITORS (super + alt)
 -- ==================================================
 
-hl.bind(mainMod .. " + ALT + left",  hl.dsp.window.move({ monitor = "l" }))
-hl.bind(mainMod .. " + ALT + right", hl.dsp.window.move({ monitor = "r" }))
-hl.bind(mainMod .. " + ALT + h",     hl.dsp.window.move({ monitor = "l" }))
-hl.bind(mainMod .. " + ALT + l",     hl.dsp.window.move({ monitor = "r" }))
+-- Move the active window to the next monitor (cycles the same way)
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.window.move({ monitor = "+1" }))
 
 -- Jump focus straight to a monitor's currently active workspace (whatever it
 -- is) instead of a fixed workspace number — handy to snap to the other

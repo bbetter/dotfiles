@@ -4,7 +4,7 @@
 
 hl.config({
     general = {
-        ["col.active_border"]   = { colors = { "rgba(__PRIMARY_RGBA__)", "rgba(__SECONDARY_RGBA__)" }, angle = 45 },
+        ["col.active_border"]   = { colors = { "rgba(__BORDER_ACTIVE_RGBA__)", "rgba(__BORDER_ACTIVE_SECONDARY_RGBA__)" }, angle = 45 },
         ["col.inactive_border"] = "rgba(__INACTIVE_RGBA__)",
     },
     decoration = {
@@ -14,7 +14,7 @@ hl.config({
         },
     },
     group = {
-        ["col.border_active"]   = { colors = { "rgba(__PRIMARY_RGBA__)", "rgba(__SECONDARY_RGBA__)" }, angle = 45 },
+        ["col.border_active"]   = { colors = { "rgba(__BORDER_ACTIVE_RGBA__)", "rgba(__BORDER_ACTIVE_SECONDARY_RGBA__)" }, angle = 45 },
         ["col.border_inactive"] = "rgba(__INACTIVE_RGBA__)",
         groupbar = {
             ["col.active"]   = "rgba(__PRIMARY_RGBA__)",

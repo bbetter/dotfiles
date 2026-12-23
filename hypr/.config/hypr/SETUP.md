@@ -8,7 +8,7 @@ on 2026-11-09. Anything marked **unverified** was not re-checked.
 
 | Piece | What it is | Where it lives |
 |---|---|---|
-| Compositor | Hyprland 0.57, native **Lua** config (no `hyprland.conf`). Version checked 2026-11-09 (`hyprctl version`: 0.57.0; 0.57.1 is pending in pacman). | `hypr/.config/hypr/*.lua`, entry `hyprland.lua` |
+| Compositor | Hyprland 0.57.2, native **Lua** config (no `hyprland.conf`). Version checked 2026-12-23 (`hyprctl version`: 0.57.2, latest upstream release). | `hypr/.config/hypr/*.lua`, entry `hyprland.lua` |
 | Top bar, sidebar, popups | AGS (Astal, GTK4, TypeScript/TSX; `package.json` pins `"ags": "*"`, so the version is not fixed). Runs as a systemd user unit. | `ags/.config/ags/` (`app.ts`, `widget/`) |
 | Notifications | swaync | `swaync/` |
 | Launcher | vicinae (`SUPER+SPACE`) | autostart in `autostart.lua` |
@@ -17,7 +17,7 @@ on 2026-11-09. Anything marked **unverified** was not re-checked.
 | Session manager | `hypr-sm` (saved sessions), GUI is an AGS window | `~/.config/hypr-sm/` (not in dotfiles) |
 | Login | ly | `ly/` |
 | Terminal | ghostty | `ghostty/` |
-| Other | cava, mpv, neofetch, swaylock | their own packages |
+| Other | cava, mpv, neofetch, swaylock | their own packages. `swaylock` is only used by the legacy `idle.sh` fallback. |
 
 Dotfiles are a **stow** repo. `~/.config/hypr` is a symlink into `~/.dotfiles/hypr/.config/hypr`,
 so editing either path edits the same file. A systemd timer (`dotfiles-auto-commit.timer`,
@@ -87,7 +87,13 @@ JetBrains dialogs (`class ^jetbrains-.*$`, `title ^win.*$`) float and centre.
 Steam games go to the first empty workspace of their monitor. Picture-in-picture is pinned.
 There is no rule for `jetbrains-toolbox`; see the known issue below.
 
-## Known issues (as of 2026-11-09)
+## Known issues (as of 2026-11-09, last checked 2026-12-23)
+
+- **AGS log spam `json_object_get_int_member: assertion 'node != NULL' failed`.** Upstream bug
+  Aylur/astal #492: Hyprland 0.57 omits `id` for special/named workspaces (`special:magic`,
+  `special:logcat`) and gives `activewindow` as `{}` on an empty workspace. Harmless noise, but
+  special-workspace state in AGS may be stale. Fix comes from upstream; then update
+  `libastal-hyprland-git` from AUR.
 
 - **JetBrains Toolbox opens parked off-screen** (`x=-440`). It is an XWayland (Java/AWT) window.
   Absolute `hl.dsp.window.move` and `center` rules do nothing for it. Focusing it by address or

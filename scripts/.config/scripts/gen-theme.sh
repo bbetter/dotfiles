@@ -63,6 +63,52 @@ hex_to_ansi() {
   echo "38;2;${r};${g};${b}"
 }
 
+# Active-border boost. Keeps the hue, multiplies HSL saturation (capped) and
+# lifts lightness to a floor so the focused border stands out from the
+# near-black inactive border. Used ONLY for __BORDER_ACTIVE_*__ placeholders.
+BORDER_SAT_MUL=1.8   # saturation multiplier
+BORDER_SAT_MAX=0.95  # saturation cap
+BORDER_L_MIN=0.55    # lightness floor (0..1)
+
+# usage: boost_hex '#rrggbb'  ->  prints 'rrggbb'
+boost_hex() {
+  local hex="${1#\#}"
+  awk -v r=$((16#${hex:0:2})) -v g=$((16#${hex:2:2})) -v b=$((16#${hex:4:2})) \
+    -v satmul="$BORDER_SAT_MUL" -v satmax="$BORDER_SAT_MAX" -v lmin="$BORDER_L_MIN" '
+    function hue2rgb(p, q, t) {
+      if (t < 0) t += 1
+      if (t > 1) t -= 1
+      if (t < 1/6) return p + (q - p) * 6 * t
+      if (t < 1/2) return q
+      if (t < 2/3) return p + (q - p) * (2/3 - t) * 6
+      return p
+    }
+    BEGIN {
+      r /= 255; g /= 255; b /= 255
+      mx = r; if (g > mx) mx = g; if (b > mx) mx = b
+      mn = r; if (g < mn) mn = g; if (b < mn) mn = b
+      l = (mx + mn) / 2
+      d = mx - mn
+      if (d == 0) { s = 0; h = 0 } else {
+        s = (l > 0.5) ? d / (2 - mx - mn) : d / (mx + mn)
+        if (mx == r)      h = (g - b) / d + (g < b ? 6 : 0)
+        else if (mx == g) h = (b - r) / d + 2
+        else              h = (r - g) / d + 4
+        h /= 6
+      }
+      s *= satmul; if (s > satmax) s = satmax
+      if (l < lmin) l = lmin
+      if (s == 0) { r = g = b = l } else {
+        q = (l < 0.5) ? l * (1 + s) : l + s - l * s
+        p = 2 * l - q
+        r = hue2rgb(p, q, h + 1/3)
+        g = hue2rgb(p, q, h)
+        b = hue2rgb(p, q, h - 1/3)
+      }
+      printf "%02x%02x%02x\n", int(r * 255 + 0.5), int(g * 255 + 0.5), int(b * 255 + 0.5)
+    }'
+}
+
 # ================================
 # готові значення
 # ================================
@@ -88,6 +134,10 @@ ALERT="$error"
 PRIMARY_RGBA=$(to_rgba "$primary")
 SECONDARY_RGBA=$(to_rgba "$secondary")
 INACTIVE_RGBA=$(to_rgba "$bg")
+
+# active window border only (see boost_hex); PRIMARY/SECONDARY stay untouched
+BORDER_ACTIVE_RGBA=$(to_rgba "$(boost_hex "$primary")")
+BORDER_ACTIVE_SECONDARY_RGBA=$(to_rgba "$(boost_hex "$secondary")")
 
 # bare rrggbb (no '#') — for swaylock and other rgb-only consumers
 PRIMARY_HEX=$(strip "$primary")
@@ -133,6 +183,8 @@ generate() {
     -e "s/__PRIMARY_RGBA__/$PRIMARY_RGBA/g" \
     -e "s/__SECONDARY_RGBA__/$SECONDARY_RGBA/g" \
     -e "s/__INACTIVE_RGBA__/$INACTIVE_RGBA/g" \
+    -e "s/__BORDER_ACTIVE_RGBA__/$BORDER_ACTIVE_RGBA/g" \
+    -e "s/__BORDER_ACTIVE_SECONDARY_RGBA__/$BORDER_ACTIVE_SECONDARY_RGBA/g" \
     -e "s/__PRIMARY_HEX__/$PRIMARY_HEX/g" \
     -e "s/__SECONDARY_HEX__/$SECONDARY_HEX/g" \
     -e "s/__SUCCESS_HEX__/$SUCCESS_HEX/g" \
