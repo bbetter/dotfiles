@@ -25,8 +25,6 @@ hl.bind(mainMod .. " + grave",     hl.dsp.exec_cmd(home .. "/.config/hypr/toggle
 -- ==================================================
 
 hl.bind(mainMod .. " + SPACE",  hl.dsp.exec_cmd("vicinae toggle"))
--- SUPER+SHIFT+SPACE: pick the app first (vicinae), then the workspace for the new window
-hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd(home .. "/.config/hypr/launch-then-workspace.sh"))
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd(home .. "/.local/bin/browser-select"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd('sh -c "GDK_BACKEND=wayland ' .. terminal .. '"'))
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
