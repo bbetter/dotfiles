@@ -21,9 +21,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd([[sh -c 'dbus-update-activation-environment --systemd --all;
         systemctl --user restart hyprland-session.target swaync.service hypridle.service vicinae.service hyprpolkitagent.service']])
 
-    -- Not a unit on purpose: `wall` manages its own daemon and wallpaper engines, and
-    -- a unit would kill them whenever the session target restarts.
-    -- No monitor arg: `wall` shuffles every monitor independently, or (when
-    -- `wall mirror` is on) the primary only and fans out. Matches the theme mode.
-    hl.exec_cmd("wall shuffle 900")
+    -- we-layerd replaces `wall` (see ~/.config/we-layerd/config.toml): the daemon runs the
+    -- "Main" shuffle playlist (15 min per wallpaper) in clone mode, so every monitor shows
+    -- the same wallpaper. Not a unit on purpose, same as before: a unit would be stopped
+    -- whenever the session target restarts.
+    hl.exec_cmd("pgrep -x we-layerd >/dev/null || " .. home .. "/.local/bin/we-layerd run")
 end)

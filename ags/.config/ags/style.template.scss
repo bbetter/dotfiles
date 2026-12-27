@@ -1603,6 +1603,23 @@ tooltip {
   font-size: 12px;
 }
 
+.audio-app-list {
+  /* per-app stream rows (APPS section at top of the audio popup) */
+}
+
+.audio-app-row {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba($fg, 0.04);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: rgba($fg, 0.09);
+    border-color: rgba($primary, 0.2);
+  }
+}
+
 .network-btn-primary {
   background: rgba($primary, 0.2);
   color: $fg-warm;

@@ -56,7 +56,7 @@ while true; do
     case "$level" in
     critical)
       echo "🔴 critical: available=${AVAIL_MB}MB swap=${SWAP_PCT}%"
-      notify critical "Памʼять на межі" "Вільно ${AVAIL_MB} МБ, своп ${SWAP_PCT}%. Закрий щось або 'wall reload' — інакше може зависнути, як 28.09."
+      notify critical "Памʼять на межі" "Вільно ${AVAIL_MB} МБ, своп ${SWAP_PCT}%. Закрий щось або 'we-layerd ctl reload' — інакше може зависнути, як 28.09."
       ;;
     warning)
       echo "🟡 warning: available=${AVAIL_MB}MB swap=${SWAP_PCT}%"

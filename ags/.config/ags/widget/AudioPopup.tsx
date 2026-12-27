@@ -140,6 +140,80 @@ function buildDeviceRows(
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Per-app stream rows (playing applications) — volume + mute, no mixer app needed
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface StreamRow {
+    widget: Gtk.Box
+    dispose(): void
+}
+
+function makeStreamRow(stream: AstalWp.Stream): StreamRow {
+    const adj = new Gtk.Adjustment({ lower: 0, upper: 1.5, step_increment: 0.05, page_increment: 0.1 })
+    const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 4 })
+    box.add_css_class("audio-app-row")
+
+    const header = new Gtk.Box({ spacing: 8 })
+    const appName = new Gtk.Label({ halign: Gtk.Align.START, hexpand: true, ellipsize: 3 })
+    appName.add_css_class("audio-device-row-name")
+
+    const volPct = new Gtk.Label({ halign: Gtk.Align.END })
+    volPct.add_css_class("audio-vol-pct")
+
+    const muteBtn = new Gtk.Button()
+    muteBtn.add_css_class("audio-mute-btn")
+
+    header.append(appName)
+    header.append(volPct)
+    header.append(muteBtn)
+
+    const slider = new Gtk.Scale({ orientation: Gtk.Orientation.HORIZONTAL, adjustment: adj })
+    slider.set_hexpand(true)
+    slider.set_draw_value(false)
+    slider.add_css_class("audio-slider")
+
+    box.append(header)
+    box.append(slider)
+
+    let _updating = false
+    function updateUI() {
+        const vol = stream.get_volume()
+        const muted = stream.get_mute()
+
+        _updating = true
+        adj.set_value(vol)
+        _updating = false
+
+        appName.set_label(stream.get_description() ?? stream.get_name() ?? "App")
+        volPct.set_label(`${Math.round(vol * 100)}%`)
+        muteBtn.set_label(muted ? "󰝟" : "󰕾")
+        if (muted) muteBtn.add_css_class("audio-mute-btn-active")
+        else muteBtn.remove_css_class("audio-mute-btn-active")
+    }
+
+    adj.connect("value-changed", () => {
+        if (_updating) return
+        stream.set_volume(adj.get_value())
+    })
+
+    muteBtn.connect("clicked", () => {
+        stream.set_mute(!stream.get_mute())
+    })
+
+    const volSig = stream.connect("notify::volume", updateUI)
+    const muteSig = stream.connect("notify::mute", updateUI)
+    updateUI()
+
+    return {
+        widget: box,
+        dispose() {
+            stream.disconnect(volSig)
+            stream.disconnect(muteSig)
+        },
+    }
+}
+
 const _handles = new Map<Gdk.Monitor, PopupHandle>()
 
 export function toggleAudioPopup(sourceWidget?: Gtk.Widget) {
@@ -161,6 +235,34 @@ export function AudioPopup(gdkmonitor: Gdk.Monitor) {
     outDevices.add_css_class("audio-device-list")
     const inDevices = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 3 })
     inDevices.add_css_class("audio-device-list")
+
+    const appsBox = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 8 })
+    appsBox.add_css_class("audio-app-list")
+    const appsSection = (
+        <box orientation={1} spacing={10} visible={false}>
+            {appsBox}
+            <box class="audio-popup-divider" />
+        </box>
+    ) as Gtk.Box
+    let appRows: StreamRow[] = []
+
+    function refreshApps() {
+        for (const row of appRows) row.dispose()
+        appRows = []
+        let child = appsBox.get_first_child()
+        while (child) {
+            const next = child.get_next_sibling()
+            appsBox.remove(child)
+            child = next
+        }
+        const streams = audio?.get_streams() ?? []
+        appsSection.set_visible(streams.length > 0)
+        for (const stream of streams) {
+            const row = makeStreamRow(stream)
+            appRows.push(row)
+            appsBox.append(row.widget)
+        }
+    }
 
     function refreshSpeakers() {
         const spk = audio?.get_default_speaker() ?? null
@@ -184,12 +286,18 @@ export function AudioPopup(gdkmonitor: Gdk.Monitor) {
         audio.connect("notify::default-speaker", refreshSpeakers)
         audio.connect("notify::default-microphone", refreshMics)
     }
+    if (audio) {
+        audio.connect("stream-added", refreshApps)
+        audio.connect("stream-removed", refreshApps)
+    }
     refreshSpeakers()
     refreshMics()
+    refreshApps()
 
     const content = (
         <box orientation={1} spacing={10}>
             <label label="AUDIO" class="audio-popup-title" halign={Gtk.Align.START} />
+            {appsSection}
             {outSection.widget}
             {outDevices}
             <box class="audio-popup-divider" />

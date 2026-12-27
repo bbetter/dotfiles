@@ -39,22 +39,14 @@ STEAM_LIB="${STEAM_LIB:-$HOME/.local/share/Steam/steamapps}"
 WORKSHOP="$STEAM_LIB/workshop/content/431960"
 TS=$(date +%s)
 
-# Reconcile the wallpaper engine's mirror flag with the theme mode:
-#   dynamic       → one wallpaper on every monitor  (wall mirror on)
-#   dynamic-blend → each monitor keeps its own      (wall mirror off)
-# `wall mirror` persists the setting and fans the primary's wallpaper out,
-# so shuffle/random/next all stay mirrored without any per-monitor loop here.
-if [ "$MODE" = "dynamic" ]; then
-  wall mirror on >/dev/null 2>&1 || true
-else
-  wall mirror off >/dev/null 2>&1 || true
-fi
+# we-layerd runs in clone mode (one wallpaper on every output, see
+# ~/.config/we-layerd/config.toml), so there is no per-monitor mirror flag to
+# reconcile. dynamic-blend therefore sees the same wallpaper on every monitor.
 
 # id of the wallpaper currently on <monitor>
 wall_id_for() {
-  wall status | awk -v m="monitor: $1" '
-    $0 ~ m {f=1; next}
-    f && /id:/ {print $2; exit}'
+  # clone mode: DP-2 is the primary; the playlist/outputs runtime reports its source
+  we-layerd ctl status --json 2>/dev/null | jq -r '.output_runtime["DP-2"].runtime.source // empty' | xargs -r basename
 }
 
 # extract a still frame for <monitor>'s current wallpaper into <outfile>;
@@ -95,7 +87,7 @@ if [ "$MODE" = "dynamic-blend" ]; then
   echo "🌈 Dynamic — per-monitor blend (experimental)"
 
   FRAMES=()
-  for m in $(wall monitors); do
+  for m in $(we-layerd outputs 2>/dev/null | jq -r '.[]'); do
     f="/tmp/wall-${m}-${TS}.png"
     if frame_for_monitor "$m" "$f"; then
       FRAMES+=("$f")

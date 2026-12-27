@@ -132,10 +132,10 @@ hl.bind(mainMod .. " + ALT + 2", hl.dsp.focus({ monitor = "HDMI-A-1" }))
 
 -- Explicit /usr/bin/python3: env.lua puts ~/.pyenv/shims on PATH, and the
 -- pyenv interpreter has no `gi` (python-gobject is a system package).
-hl.bind(mainMod .. " + p",         hl.dsp.exec_cmd("/usr/bin/python3 " .. home .. "/.local/bin/wall-gui"))
--- `wall` is mode-aware itself now: with `wall mirror on` a bare `wall random`
--- rolls the primary and fans out to every monitor; otherwise it's per-monitor.
-hl.bind(mainMod .. " + SHIFT + p", hl.dsp.exec_cmd(home .. "/.local/bin/wall random"))
+-- wall is gone: we-layerd does the wallpaper work. Super+Shift+P opens its GUI;
+-- Super+P skips to the next wallpaper in the playlist.
+hl.bind(mainMod .. " + SHIFT + p", hl.dsp.exec_cmd(home .. "/.local/bin/we-gui"))
+hl.bind(mainMod .. " + p",         hl.dsp.exec_cmd(home .. "/.local/bin/we-layerd playlist next"))
 
 -- ==================================================
 -- SESSIONS
