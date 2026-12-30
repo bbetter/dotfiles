@@ -77,6 +77,14 @@ hl.config({
         mouse_move_focuses_monitor  = true,
     },
 
+    -- Added 2026-12-30: hyprland.log is DEBUG-level and an aquamarine DRM
+    -- "page-flip is awaiting" error flood grew it to 6.2G, filling the
+    -- /run/user/1000 tmpfs (Telegram then failed with ENOSPC). Set to false to
+    -- re-enable file logging when debugging the page-flip issue (see HDR-NOTES.md).
+    debug = {
+        disable_logs = true,
+    },
+
     -- HDR disabled (2026-08-01): tested with two genuinely HDR-capable paths (Pragmata's native
     -- HDR, Gothic 1 Remake's RenoDX mod) and Hyprland never actually engaged real HDR either way
     -- (hyprctl monitors kept reporting colorManagementPreset=srgb/currentFormat=XRGB8888 no matter
