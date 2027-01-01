@@ -5,6 +5,7 @@ import { SidebarMedia } from "./sidebar/Media"
 import { SidebarPeripherals } from "./sidebar/Peripherals"
 import { SidebarJarvis } from "./sidebar/Jarvis"
 import { SidebarAiUsage } from "./sidebar/AiUsage"
+import { SidebarLlm } from "./sidebar/Llm"
 import { SystemUsage } from "./sidebar/SystemUsage"
 import { SelfUsage } from "./sidebar/SelfUsage"
 import { SidebarNotificationList } from "./sidebar/Notifications"
@@ -62,6 +63,7 @@ export function Sidebar(gdkmonitor: Gdk.Monitor) {
           </box>
           {SidebarStatus()}
           {SidebarToggles()}
+          {SidebarLlm()}
           {SidebarAudio()}
           {SidebarNotificationList()}
           {SystemUsage()}
